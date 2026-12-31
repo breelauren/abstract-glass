@@ -1,0 +1,50 @@
+# Abstract glass
+
+A Claude skill for making abstract 3D glass in your own style. Each piece bends, tints and blurs what is behind it, so it reads as glass and not as shiny metal.
+
+![Eight glass shapes in six color sets](images/shapes.webp)
+
+- **Eight shapes,** and a simple format for your own.
+- **Your colors.** Pick the body, frost, edge and background.
+- **Seven dials.** Noise, grain size, frost, color depth, bend, rainbow and shine.
+- **Limits that hold.** The dials stop before the glass turns into metal or plastic.
+- **No libraries.** Plain WebGL 2 in three small files. Nothing is drawn while the glass is at rest.
+
+## Tune it
+
+The playground is `index.html`. Serve this folder and open it:
+
+```
+npx serve .
+```
+
+Turn the dials, then press **Copy settings** and paste the result to Claude.
+
+## Add the skill to Claude
+
+In Claude Code, copy `skills/abstract-glass` into `~/.claude/skills/`. In the Claude app, zip that folder and upload it as a skill.
+
+Then ask for what you want:
+
+> Use the abstract-glass skill to make a hero visual for my site. Our color is #0a8f84 on a white page.
+
+## Use it without Claude
+
+```js
+import { createGlass } from './skills/abstract-glass/scripts/glass.js';
+createGlass(document.querySelector('canvas'), {
+  settings: { shape: 'knot', colors: { body: '#e06a00' }, dials: { noise: 45 } }
+});
+```
+
+## Make a picture
+
+Serve the folder, open `skills/abstract-glass/scripts/still.html`, paste your settings and set the size.
+
+## Good to know
+
+- It needs WebGL 2 with float color buffers. Without them, `createGlass` returns `null` so you can show a still picture.
+- The background is one solid color. It can't sit over a photo yet.
+- To make your own shape, see [craft.md](skills/abstract-glass/references/craft.md).
+
+Designed and directed by [breelauren](https://github.com/breelauren). Code written with Claude. MIT license.

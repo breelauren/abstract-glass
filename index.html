@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Abstract glass playground</title>
+<meta name="claude:search" content="An interactive playground for drawing see-through abstract 3D glass in the browser. Turn dials for noise, grain, frost, color depth, bend, rainbow and shine, pick your own four colors and one of eight shapes, then copy the settings for the abstract-glass skill. Full-screen glass sculpture beside a panel of round dials. Also: glass shader tuner, glassmorphism 3D generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* The page wears the background color being tuned; the script picks dark or light ink for it. */
+:root{--bg:#0f1212;--ink:#fff;--line:color-mix(in srgb,var(--ink) 22%,transparent);--wash:color-mix(in srgb,var(--ink) 8%,transparent)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;min-height:100vh;min-height:100dvh}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1{position:absolute;left:28px;top:24px;margin:0;font-size:19px;font-weight:600;line-height:1.2;pointer-events:none}
+#none{position:absolute;inset:0;display:grid;place-content:center;padding:32px;text-align:center}
+.replay{position:absolute;left:20px;bottom:20px}
+.panel{padding:24px 28px 32px 12px;display:grid;gap:26px;align-content:start}
+section{display:grid;gap:12px}
+h2{margin:0;font-size:15px;font-weight:600}
+button{font:inherit;font-weight:500;color:inherit;background:none;border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover:not(:disabled,[aria-pressed=true],.main){background:var(--wash)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1}
+.main:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#shapes button,#presets button{padding:0 13px}
+#presets button{display:flex;align-items:center;gap:8px;padding-left:9px}
+#presets i{width:24px;height:24px;border-radius:50%;border:1px solid var(--line)}
+#dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.dial{display:grid;justify-items:center;gap:5px;text-align:center;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;line-height:1.2;font-size:14px}
+.dial svg{width:64px;height:64px;overflow:visible}
+.dial path{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.dial .on{stroke:var(--ink)}
+.dial circle{fill:var(--wash);stroke:var(--line)}
+.dial line{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.dial b{font-weight:500;font-variant-numeric:tabular-nums}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.color{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center}
+.color input[type=color]{grid-row:span 2;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0}input[type=color]::-moz-color-swatch{border:0}
+.color label{font-size:14px;line-height:1.1}
+.color input[type=text],textarea{font:inherit;font-size:16px;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;width:100%}
+.color input[aria-invalid=true]{border-bottom-style:dashed;border-color:var(--ink)}
+textarea{border:1px solid var(--line);border-radius:12px;padding:12px;min-height:150px;resize:vertical;font:14px/1.45 ui-monospace,Menlo,monospace}
+p{margin:0}[hidden]{display:none!important}#notes:empty,#said:empty{display:none}
+#notes{padding:10px 14px;border-radius:12px;background:var(--wash)}
+details{border-top:1px solid var(--line);padding-top:4px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+details>div{display:grid;gap:10px}
+@media(max-width:860px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .stage{height:46vh;height:46dvh;z-index:1;background:var(--bg)}
+  h1{left:16px;top:14px;font-size:17px}.replay{left:auto;right:12px;top:8px;bottom:auto;padding:0 12px}
+  .panel{padding:20px 16px 32px}
+}
+</style></head><body>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="glass" aria-hidden="true"></canvas>
+    <p id="none" hidden>This browser can't draw the glass. It needs WebGL 2, so try a current version of Chrome, Safari, Edge or Firefox.</p>
+    <h1>Abstract glass playground</h1>
+    <button class="replay" id="replay">Replay motion</button>
+  </div>
+  <div class="panel">
+    <section aria-label="Actions">
+      <div class="row"><button class="main" id="copy">Copy settings</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+      <p id="said" role="status"></p>
+    </section>
+    <section><h2>Shape</h2><div class="row" id="shapes"></div></section>
+    <section><h2>Start from</h2><div class="row" id="presets"></div></section>
+    <section><h2>Your colors</h2><div class="colors" id="colors"></div><p id="notes" role="status"></p></section>
+    <section><h2>Dials</h2><div id="dials"></div><p id="about">Drag a dial up or down. Double-click to put it back.</p></section>
+    <details id="more"><summary>See or paste settings</summary><div>
+      <textarea id="json" aria-label="Settings as text" spellcheck="false"></textarea>
+      <button id="load">Use pasted settings</button>
+    </div></details>
+  </div>
+</main>
+<script type="module">
+import { createGlass } from './skills/abstract-glass/scripts/glass.js';
+import { SHAPES } from './skills/abstract-glass/scripts/shapes.js';
+import { DIALS, COLORS, PRESETS, DEFAULTS, readSettings, contrast } from './skills/abstract-glass/scripts/settings.js';
+
+const $ = id => document.getElementById(id), KEY = 'abstract-glass';
+const clean = s => { const r = readSettings(s); if (!SHAPES[r.shape]) r.shape = DEFAULTS.shape; return r; };
+const ask = s => `Use the abstract-glass skill with these settings:\n\n${JSON.stringify(s, null, 2)}`;
+let state, glass, history = [], before = null;
+
+// ---- controls
+$('shapes').innerHTML = Object.entries(SHAPES).map(([k, s]) => `<button data-shape="${k}">${s.label}</button>`).join('');
+$('presets').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<button data-preset="${k}"><i style="background:linear-gradient(135deg,${p.colors.edge},${p.colors.body} 55%,${p.colors.ground})"></i>${p.label}</button>`).join('');
+$('colors').innerHTML = Object.entries(COLORS).map(([k, c]) => `<div class="color" title="${c.about}"><input type="color" id="c-${k}" aria-label="${c.label} color picker"><label for="h-${k}">${c.label}</label><input type="text" id="h-${k}" maxlength="7" spellcheck="false" autocomplete="off"></div>`).join('');
+const spot = (v, r) => { const a = (v * 2.7 - 225) * Math.PI / 180; return [32 + Math.cos(a) * r, 32 + Math.sin(a) * r]; };
+const arc = v => { const [x, y] = spot(v, 28); return `M${spot(0, 28)}A28 28 0 ${v * 2.7 > 180 ? 1 : 0} 1 ${x} ${y}`; };
+$('dials').innerHTML = Object.entries(DIALS).map(([k, d]) => `<div class="dial" id="d-${k}" role="slider" tabindex="0" aria-label="${d.label}. ${d.about}" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${arc(100)}"/><path class="on"/><circle cx="32" cy="32" r="20"/><line/></svg><span>${d.label}</span><b></b></div>`).join('');
+
+function show() {
+  const { colors, dials } = state;
+  document.documentElement.style.setProperty('--bg', colors.ground);
+  document.documentElement.style.setProperty('--ink', contrast('#ffffff', colors.ground) >= contrast('#101312', colors.ground) ? '#ffffff' : '#101312');
+  for (const k in COLORS) {
+    $('c-' + k).value = colors[k];
+    if (document.activeElement !== $('h-' + k)) { $('h-' + k).value = colors[k]; $('h-' + k).setAttribute('aria-invalid', false); }
+  }
+  for (const k in DIALS) {
+    const el = $('d-' + k), v = dials[k], line = el.querySelector('line'), [a, b] = spot(v, 9), [c, d] = spot(v, 17);
+    el.setAttribute('aria-valuenow', v); el.querySelector('b').textContent = v;
+    el.querySelector('.on').setAttribute('d', v ? arc(v) : '');
+    for (const [n, x] of [['x1', a], ['y1', b], ['x2', c], ['y2', d]]) line.setAttribute(n, x);
+  }
+  for (const b of $('shapes').children) b.setAttribute('aria-pressed', b.dataset.shape === state.shape);
+  for (const b of $('presets').children) {
+    const p = PRESETS[b.dataset.preset];
+    b.setAttribute('aria-pressed', Object.keys(COLORS).every(k => p.colors[k] === colors[k]));
+  }
+  $('undo').disabled = !history.length;
+  if (document.activeElement !== $('json')) $('json').value = JSON.stringify(state, null, 2);
+  $('notes').textContent = (glass?.set(state) || []).join(' ');
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+}
+// A whole drag is one step of undo.
+const begin = () => { before ??= JSON.stringify(state); };
+const finish = () => { if (before && before !== JSON.stringify(state)) { history.push(before); if (history.length > 100) history.shift(); $('undo').disabled = false; } before = null; };
+function change(next, live) { begin(); state = clean({ ...state, ...next }); $('said').textContent = ''; show(); if (!live) finish(); }
+const setDial = (k, v, live) => change({ dials: { ...state.dials, [k]: Math.min(100, Math.max(0, Math.round(v))) } }, live);
+
+$('shapes').onclick = e => { const b = e.target.closest('button'); if (b) change({ shape: b.dataset.shape }); };
+$('presets').onclick = e => {
+  const p = PRESETS[e.target.closest('button')?.dataset.preset];
+  if (p) change({ colors: p.colors, dials: { ...DEFAULTS.dials, ...p.dials } });
+};
+for (const k in COLORS) {
+  $('c-' + k).oninput = e => change({ colors: { ...state.colors, [k]: e.target.value } }, true);
+  $('c-' + k).onchange = finish;
+  const hex = $('h-' + k);
+  hex.oninput = () => {
+    let v = hex.value.trim().replace(/^#?/, '#');
+    if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map(c => c + c).join('');
+    const ok = /^#[0-9a-f]{6}$/i.test(v);
+    hex.setAttribute('aria-invalid', !ok);
+    if (ok) change({ colors: { ...state.colors, [k]: v } }, true);
+  };
+  hex.onblur = () => { finish(); hex.value = state.colors[k]; hex.setAttribute('aria-invalid', false); };
+}
+for (const k in DIALS) {
+  const el = $('d-' + k); let from = null;
+  const tell = () => { $('about').textContent = `${DIALS[k].label}: ${DIALS[k].about.toLowerCase()}.`; };
+  el.onpointerenter = tell; el.onfocus = tell;
+  el.onpointerdown = e => { if (e.button) return; el.setPointerCapture(e.pointerId); from = [e.clientX - e.clientY, state.dials[k]]; begin(); };
+  el.onpointermove = e => { if (from) setDial(k, from[1] + (e.clientX - e.clientY - from[0]) * (e.shiftKey ? .12 : .6), true); };
+  el.onpointerup = el.onpointercancel = () => { if (from) { from = null; finish(); } };
+  el.ondblclick = () => setDial(k, DIALS[k].default);
+  el.onkeydown = e => {
+    const v = state.dials[k], to = { ArrowUp: v + 1, ArrowRight: v + 1, ArrowDown: v - 1, ArrowLeft: v - 1, PageUp: v + 10, PageDown: v - 10, Home: 0, End: 100 }[e.key];
+    if (to !== undefined) { e.preventDefault(); setDial(k, to); }
+  };
+}
+$('undo').onclick = () => { finish(); const last = history.pop(); if (last) { state = clean(JSON.parse(last)); show(); } };
+$('reset').onclick = () => change(DEFAULTS);
+$('replay').onclick = () => glass?.play();
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(ask(state)); $('said').textContent = 'Copied. Paste it to Claude with the abstract-glass skill installed.'; }
+  catch { $('more').open = true; $('json').value = ask(state); $('json').focus(); $('json').select(); $('said').textContent = "Copying is blocked here, so the settings are selected below. Press Ctrl or Cmd and C."; }
+};
+$('load').onclick = () => {
+  const t = $('json').value, a = t.indexOf('{'), b = t.lastIndexOf('}');
+  try { const s = JSON.parse(t.slice(a, b + 1)); if (!s.colors && !s.dials && !s.shape) throw 0; $('json').blur(); change(s); $('said').textContent = 'Settings loaded.'; }
+  catch { $('said').textContent = "Those settings couldn't be read. Paste everything from the first { to the last }."; }
+};
+
+// ---- leaning the glass: hover leans it a little, dragging turns it further
+const stage = $('stage'); let drag = null, held = [0, 0];
+const aim = e => { const r = stage.getBoundingClientRect(); return [(e.clientY - r.top) / r.height - .5, (e.clientX - r.left) / r.width - .5]; };
+stage.onpointerdown = e => { if (e.target.closest('button')) return; stage.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY, ...held]; };
+stage.onpointermove = e => {
+  if (drag) { held = [Math.max(-1.2, Math.min(1.2, drag[3 - 1] + (e.clientY - drag[1]) * .006)), drag[3] + (e.clientX - drag[0]) * .006]; glass?.tilt(...held); }
+  else if (e.pointerType === 'mouse') { const [x, y] = aim(e); glass?.tilt(held[0] + x * .3, held[1] + y * .4); }
+};
+stage.onpointerup = stage.onpointercancel = () => { drag = null; };
+stage.onpointerleave = () => { if (!drag) glass?.tilt(...held); };
+
+function start(kept) {
+  let saved = kept?.state;
+  if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  state = clean(saved); history = Array.isArray(kept?.history) ? kept.history : [];
+  glass = createGlass($('glass'), { settings: state });
+  if (!glass) { $('none').hidden = false; $('replay').hidden = true; }
+  show();
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ state, history }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+</script></body></html>

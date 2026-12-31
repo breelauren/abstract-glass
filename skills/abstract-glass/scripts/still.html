@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Glass still</title>
+<!-- Makes a picture file. Serve this folder, then open still.html and change the text, or script it:
+     still.html#{"settings":{...},"width":1600,"height":1200}
+     When it is done, window.still holds the picture as a data URL, or null if it could not be drawn. -->
+<style>body{margin:0;font:16px/1.5 system-ui;display:grid;gap:16px;padding:16px;max-width:1000px}textarea{font:14px/1.5 monospace;min-height:220px;width:100%;box-sizing:border-box}img{max-width:100%}button{font:inherit;padding:10px 18px;justify-self:start}</style>
+<label for="text">Settings and size</label><textarea id="text" spellcheck="false"></textarea>
+<button id="make">Make picture</button><p id="said" role="status"></p><img id="out" alt="">
+<script type="module">
+import { createStill } from './glass.js';
+import { DEFAULTS } from './settings.js';
+const $ = id => document.getElementById(id), hash = decodeURIComponent(location.hash.slice(1));
+$('text').value = hash || JSON.stringify({ settings: DEFAULTS, width: 1600, height: 1200 }, null, 2);
+async function make() {
+  let ask;
+  try { ask = JSON.parse($('text').value); } catch { $('said').textContent = 'That is not valid JSON.'; window.still = null; return; }
+  if (!ask.settings) ask = { settings: ask };           // settings copied from the playground work as they are
+  const blob = await createStill(ask);
+  if (!blob) { $('said').textContent = "This browser can't draw the glass."; window.still = null; return; }
+  const read = new FileReader();
+  read.onload = () => { $('out').src = window.still = read.result; $('said').textContent = 'Done. Save the picture below.'; };
+  read.readAsDataURL(blob);
+}
+$('make').onclick = make; make();
+</script>
