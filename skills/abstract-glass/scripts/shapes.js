@@ -94,13 +94,6 @@ export const SHAPES = {
       return [...petals, button(.1, .055, .13), button(mix(.2, .1), .03, mix(-.5, -.48))];
     }
   },
-  petals: {
-    label: 'Petals', view: [.4, -.62, .1], radius: 1.24,
-    pieces: open => [-1, 0, 1].map(i => plate({
-      outline: a => .8 + .34 * cos(4 * a), thick: .07,
-      place: [0, 0, i * (.36 + open * .22)], spin: i * (.4 + open * .7)
-    }))
-  },
   orbits: {
     label: 'Orbits', view: [.5, -.35, .2], radius: 1.34,
     // Each band lies on its own sphere, so the bands can turn freely and never touch.

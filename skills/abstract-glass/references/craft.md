@@ -31,7 +31,7 @@ Check it from the `scripts` folder: `node check-gaps.mjs my-shapes.js`. Aim for 
 - A band must close: `at(0)` equals `at(1)`, and so must its directions. For an open line, set `ends: 0.02` and the ends are rounded off. `spiral` does this.
 - The renderer looks through 6 surfaces, and each piece counts as two, so where more than three pieces overlap the furthest ones are lost. How many pieces there are in all matters less: `bloom` has 18. Past 8 pieces, set `tone` on each, or the later ones all share one color sweep.
 - The shape is built again for every frame of the motion. Keep it under about 30,000 points in all: with many pieces, lower each one's `detail`.
-- For a plate, use `plate()` from `shapes.js`. `outline(angle)` gives its radius, so `() => 1` is a disc and `a => .8 + .34 * Math.cos(4 * a)` has four petals. `place`, `spin` and `tilt` position it, `lift(x, y)` makes it wavy, and `curl(x, y)` bends it anywhere in space. See `petals`, `sheets` and `arch`. Three discs that slide together:
+- For a plate, use `plate()` from `shapes.js`. `outline(angle)` gives its radius, so `() => 1` is a disc and `a => .8 + .34 * Math.cos(4 * a)` is a four-leaf clover. `place`, `spin` and `tilt` position it, `lift(x, y)` makes it wavy, and `curl(x, y)` bends it anywhere in space. See `bloom`, `sheets` and `arch`. Three discs that slide together:
 
   ```js
   pieces: open => [-1, 0, 1].map(i => plate({

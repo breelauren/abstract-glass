@@ -13,7 +13,7 @@ Everything needed is in `scripts/`. Copy `glass.js`, `settings.js` and `shapes.j
 |---|---|
 | `scripts/glass.js` | The renderer. `createGlass(canvas, { settings })` |
 | `scripts/settings.js` | Dials, colors, presets and the limits that keep it looking like glass |
-| `scripts/shapes.js` | Nine shapes, and the format for new ones |
+| `scripts/shapes.js` | Eight shapes, and the format for new ones |
 | `scripts/check-gaps.mjs` | Checks that no two pieces cut through each other |
 | `scripts/still.html` | Makes a picture file at an exact size |
 | `references/craft.md` | New shapes, putting it on a site, matching existing artwork, fixing problems |
@@ -44,7 +44,6 @@ Dials run from 0 to 100. Missing values use the defaults above.
 |---|---|---|---|
 | `discs` | Three rings in a row | Slide together | Steps, layers, a set |
 | `bloom` | A flower with three rings of petals, color gathered at its heart | Opens from a bud | Growth, a beginning, a reveal |
-| `petals` | Three stacked clovers | Untwist and settle | Many views of one thing |
 | `orbits` | Three bands inside each other | Turn into place | A system, focus |
 | `spiral` | A coiled ribbon | Closes like a spring | Progress, energy |
 | `knot` | One band woven through itself | Tightens | Connection, trust |
