@@ -2,6 +2,7 @@
 <meta charset="utf-8"><title>Glass still</title>
 <!-- Makes a picture file. Serve this folder, then open still.html and change the text, or script it:
      still.html#{"settings":{...},"width":1600,"height":1200}
+     For your own shape, add "shapes":"./my-shapes.js", a file next to this one that exports SHAPES.
      When it is done, window.still holds the picture as a data URL, or null if it could not be drawn. -->
 <style>body{margin:0;font:16px/1.5 system-ui;display:grid;gap:16px;padding:16px;max-width:1000px}textarea{font:14px/1.5 monospace;min-height:220px;width:100%;box-sizing:border-box}img{max-width:100%}button{font:inherit;padding:10px 18px;justify-self:start}</style>
 <label for="text">Settings and size</label><textarea id="text" spellcheck="false"></textarea>
@@ -15,6 +16,10 @@ async function make() {
   let ask;
   try { ask = JSON.parse($('text').value); } catch { $('said').textContent = 'That is not valid JSON.'; window.still = null; return; }
   if (!ask.settings) ask = { settings: ask };           // settings copied from the playground work as they are
+  if (typeof ask.shapes === 'string') {
+    try { ask.shapes = (await import(new URL(ask.shapes, location.href))).SHAPES; }
+    catch (e) { $('said').textContent = 'The shapes file could not be loaded: ' + e.message; window.still = null; return; }
+  }
   const blob = await createStill(ask);
   if (!blob) { $('said').textContent = "This browser can't draw the glass."; window.still = null; return; }
   const read = new FileReader();

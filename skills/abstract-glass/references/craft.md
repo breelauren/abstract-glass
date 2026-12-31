@@ -38,9 +38,11 @@ Check it from the `scripts` folder: `node check-gaps.mjs my-shapes.js`. Aim for 
   }))
   ```
 
-- A plate facing up catches a lot of frost and hides what is behind it. Tip it down or to the side to clear it.
+- **Choose where the color goes.** Each piece sweeps from clear to milky to deep. `tone` (0 to 1) slides that sweep. On a plate, `tone: .75` puts the deep color in the middle and `tone: .25` makes the middle milky. The sweep runs along the plate's own x, so `spin` turns it.
+- A plate facing up catches a lot of frost and hides what is behind it. A positive first number in `view` tips it down and clears it. A negative one makes it milkier.
+- Flat pieces look best offset like a Venn diagram, so the shared middle shows. Stacked straight on top of each other they read as one solid lump.
 - Turn `view` until the pieces cover each other. This does more for the glass look than any dial.
-- `radius` sets how large the shape looks. Leave it out and it is worked out for you.
+- `radius` sets how large the shape looks. Leave it out and it is worked out for you, with room for the start of the motion. If the pieces travel far, they look small at rest. Set a smaller `radius`, give the canvas more room, and check `moment: 1` for anything cut off.
 - **Sharp corners need rounding.** A band's directions must change smoothly, so the dip and tip of a heart need a curve. A short Fourier series, or an outline with its corners rounded by at least the band's thickness, works.
 - **Nested shapes get tight at dips.** Shrinking an outline around its center brings the copies together wherever it turns inward. Shrink toward the dip instead, or slim the bands.
 - Good glass shapes overlap when seen from the front, with clear space between them in depth.
@@ -56,7 +58,7 @@ An edge that shows through a hole in front of it can look like a notch too. Make
 
 ## Put it on a site
 
-Three files go on the site: `glass.js`, `settings.js` and `shapes.js`. Make a still picture first (see below). It shows on phones, with reduced motion, without WebGL, and if anything fails.
+Three files go on the site: `glass.js`, `settings.js` and `shapes.js`, plus your own shapes file if you made one. The page has to come from a server, because browsers don't load modules from a double-clicked file. Make a still picture first (see below). It shows on phones, with reduced motion, without WebGL, and if anything fails.
 
 ```html
 <div class="glass"><img src="glass-still.webp" alt=""><canvas aria-hidden="true"></canvas></div>
@@ -85,7 +87,9 @@ Three files go on the site: `glass.js`, `settings.js` and `shapes.js`. Make a st
 </script>
 ```
 
-A hero is in view at once, so it loads right away. Set it beside the text, not behind it, at about half the page width.
+For your own shape, import it too and pass `shapes`.
+
+**In a hero,** the glass is in view at once, so skip the observer. Add the `live` class from a plain inline script straight after the `.glass` box, not from the module, or the still can flash first. Set the glass beside the text at about half the page width. The canvas is solid, so if it reaches past its column it covers what is there: give the text `position: relative; z-index: 1`.
 
 In React, do the same inside an effect with the canvas in a ref, and return `() => glass?.destroy()`. Give the canvas a new `key` if it has to be created again.
 
@@ -101,7 +105,7 @@ import { createStill } from './glass.js';
 const blob = await createStill({ settings, width: 1600, height: 1200 });   // webp by default
 ```
 
-It takes the same options as `createGlass`, including `shapes` and `moment`. `scripts/still.html` is a ready page for it: serve the `scripts` folder and open it. To script it, load `still.html#` followed by the JSON (URL-encoded), wait until `window.still` is set, and save that data URL.
+It takes the same options as `createGlass`, including `shapes` and `moment`. On `still.html`, give `shapes` as a file name, such as `"./my-shapes.js"`. `scripts/still.html` is a ready page for it: serve the `scripts` folder and open it. To script it, load `still.html#` followed by the JSON (URL-encoded), wait until `window.still` is set, and save that data URL.
 
 ## A preview people can turn
 

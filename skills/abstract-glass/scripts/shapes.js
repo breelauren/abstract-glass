@@ -4,7 +4,9 @@
 // radius sets how large it looks: smaller fills more of the frame. Leave it out to have it worked out.
 // During the opening the renderer also turns the whole shape by up to half a radian.
 // pieces(open) returns the pieces for one moment of the motion: open is 0 at rest and 1 at the start.
-// There are two kinds of piece. thick is always half the thickness.
+// There are two kinds of piece. thick is always half the thickness. tone, 0 to 1, is optional on both
+// and slides the color sweep along the piece. On a plate, .75 puts the deep color in the middle.
+// Without it, each piece starts at a different point.
 //
 // band     a strip that follows a line. ring() makes a round one
 //   at(u)      center line, u from 0 to 1
@@ -41,9 +43,10 @@ export function ring({ radius, width, thick, cup = 0, tilt = [0, 0, 0], center =
 }
 
 // A solid sheet, turned in its own plane by spin, then lifted, tilted and moved. curl replaces all of that.
-export function plate({ outline, thick, place = [0, 0, 0], spin = 0, tilt = [0, 0, 0], lift = () => 0, curl, detail }) {
+// detail sets how fine the mesh is, [around, from the middle out and back]. Raise it for ribs.
+export function plate({ outline, thick, tone, place = [0, 0, 0], spin = 0, tilt = [0, 0, 0], lift = () => 0, curl, detail }) {
   const warp = curl || ((x, y) => add(turn([x * cos(spin) - y * sin(spin), x * sin(spin) + y * cos(spin), lift(x, y)], tilt), place));
-  return { outline, thick, warp, detail };
+  return { outline, thick, tone, warp, detail };
 }
 
 export const SHAPES = {
@@ -179,6 +182,8 @@ export function buildMesh(shape, open, detail = 1) {
   const index = new Uint32Array(sizes.reduce((n, [a, b]) => n + a * b, 0) * 6);
   let first = 0, corner = 0;
   pieces.forEach((p, band) => {
+    // Where the color sweep starts. One full turn is 4.83 in the shader's units.
+    const tone = p.tone === undefined ? band : (p.tone % 1 + 1) % 1 * 4.83;
     const [long, round] = sizes[band], line = round + 1, out = new Float32Array((long + 1) * line * 3);
     const cut = p.outline ? null : section(p, 0, round);
     for (let i = 0; i <= long; i++) {
@@ -197,7 +202,7 @@ export function buildMesh(shape, open, detail = 1) {
         }
         // The color sweep runs along a strip. On a plate it runs across, or it would pinch in the middle.
         data[o + 6] = p.outline ? .5 + flat(p, u, v)[0] * .4 : u;
-        data[o + 7] = edge; data[o + 8] = band;
+        data[o + 7] = edge; data[o + 8] = tone;
       }
     }
     const wrap = k => p.ends ? Math.max(0, Math.min(long, k)) : k < 0 ? long - 1 : k > long ? 1 : k;

@@ -21,7 +21,7 @@ Everything needed is in `scripts/`. Copy `glass.js`, `settings.js` and `shapes.j
 ## Start
 
 1. **Settings pasted?** Use them exactly as given. Don't adjust them to taste. Once the person asks for a change, change what they asked about and keep the rest.
-2. **No settings?** Ask for, or find in the project, a body color and a background color. Start from a preset in `settings.js` whose background is as light or dark as theirs, then change the colors. Never pick a palette silently: say which you chose and why.
+2. **No settings?** Ask for, or find in the project, a body color and a background color. Take the dials from a preset in `settings.js` whose background is as light or dark as theirs, and put their brand color in `body`. Make `frost` a pale tint of the brand color and `edge` a lighter one. Never pick a palette silently: say which you chose and why.
 3. **Ask what the motion means.** Tie it to the content, such as pieces coming together where the text says so. If it means nothing, use a still picture.
 4. Show a preview the person can turn before adding it to their site. `craft.md` has the code.
 
@@ -76,7 +76,7 @@ Change one or two dials at a time, and by at least 10. Smaller steps are hard to
 - If it reads as plastic: lower the `frost` dial, then raise `bend`. If that isn't enough, turn the shape so its pieces overlap more. Lighten the body color last, and only if the colors are open to change.
 - Pieces need to overlap. Glass with nothing behind it has nothing to show.
 - Keep rainbow on the edges and highlights few and small.
-- On white or a light page, colors look much stronger. Start with `depth` about 20 and `frost` about 30, or strong colors turn murky where pieces overlap.
+- On white or a light page, colors look much stronger. Start with `depth` about 20 and the `frost` dial about 30, or strong colors turn murky where pieces overlap. Use a frost color with some real color in it, such as `#a5e8d8` and not `#d3ece6`, because very pale ones turn grey.
 
 The limits in `settings.js` protect this. Don't remove them to reach a stronger effect. Change the colors instead.
 
@@ -100,8 +100,8 @@ Give the canvas a size in CSS. Mark it `aria-hidden="true"`, and never let it bl
 
 - Nothing is drawn at rest. Don't add a loop beside text.
 - Reduced motion shows the resting pose by default. Keep it that way.
-- On phones, prefer a still picture unless the glass is the point of the page.
-- Load it when its section is near, not with the page.
+- On phones, use a still picture, in a hero too. Draw it live only if people come to the page to play with the glass.
+- Load it when its section is near, not with the page. A hero loads right away.
 - New shape: run `node check-gaps.mjs my-shapes.js` in the `scripts` folder. Without a file name it checks only the built-in shapes. A cut shows up as a notch in the outline.
 
 ## Check before showing

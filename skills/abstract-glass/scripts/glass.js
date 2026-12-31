@@ -87,7 +87,7 @@ void main(){
   vec3 n = vec3(g.xy, sqrt(max(0., 1. - dot(g.xy, g.xy))));
   if(!front) n.xy = -n.xy;
   vec4 at = texelFetch(place, px, 0), h = texelFetch(next, px, 0);
-  float along = at.x + (hash(gl_FragCoord.xy) - .5) / 255., edge = at.y, band = floor(at.z * 8. + .5);
+  float along = at.x + (hash(gl_FragCoord.xy) - .5) / 255., edge = at.y, band = at.z * 8.;
   float thick = front && h.z < 0. ? clamp(g.w - h.w, 0., .6) : .08;
   vec3 r = reflect(vec3(0., 0., -1.), n);
   float ndv = n.z, rim = pow(1. - ndv, 3.);
