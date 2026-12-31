@@ -41,10 +41,19 @@ Check it from the `scripts` folder: `node check-gaps.mjs my-shapes.js`. Aim for 
 - **Choose where the color goes.** Each piece sweeps from clear to milky to deep. `tone` (0 to 1) slides that sweep. On a plate, `tone: .75` puts the deep color in the middle and `tone: .25` makes the middle milky. The sweep runs along the plate's own x, so `spin` turns it.
 - A plate facing up catches a lot of frost and hides what is behind it. A positive first number in `view` tips it down and clears it. A negative one makes it milkier.
 - Flat pieces look best offset like a Venn diagram, so the shared middle shows. Stacked straight on top of each other they read as one solid lump.
-- Turn `view` until the pieces cover each other. This does more for the glass look than any dial.
-- `radius` sets how large the shape looks. Leave it out and it is worked out for you, with room for the start of the motion. If the pieces travel far, they look small at rest. Set a smaller `radius`, give the canvas more room, and check `moment: 1` for anything cut off.
-- **Sharp corners need rounding.** A band's directions must change smoothly, so the dip and tip of a heart need a curve. A short Fourier series, or an outline with its corners rounded by at least the band's thickness, works.
-- **Nested shapes get tight at dips.** Shrinking an outline around its center brings the copies together wherever it turns inward. Shrink toward the dip instead, or slim the bands.
+- Turn `view` until the pieces cover each other. This does more for the glass look than any dial, so do it first. Try the mirrored turn too (flip the sign of the second number): one side is usually much clearer.
+- `radius` sets how large the shape looks. Leave it out and it is worked out for you, with room for the start of the motion. If the pieces travel far, they look small at rest. Set a smaller `radius`, give the canvas more room, and check `moment: 1` for anything cut off. If the shape sits off center after you turn it, add the same small shift to every piece's position.
+- **Sharp corners need rounding.** A band's directions must change smoothly, so the dip and tip of a heart need a curve. A short Fourier series works, and so does an outline with its corners rounded by at least twice `thick`. Smaller copies have tighter corners, so check the smallest one. A heart that works:
+
+  ```js
+  const heart = u => { const t = u * TAU; return [
+    .94 * Math.sin(t) - .16 * Math.sin(3 * t),
+    .84 * Math.cos(t) - .34 * Math.cos(2 * t) - .1 * Math.cos(3 * t) - .01 * Math.cos(4 * t)
+  ]; };
+  ```
+
+- **A band along an outline can face two ways.** With its width along the depth it looks like a cookie cutter, and you see through its walls. With its width in the plane it lies flat like a cut-out frame. The first shows more glass.
+- **Nested shapes get tight at dips.** Shrinking an outline around its center brings the copies together wherever it turns inward. Shrink it, then move the inner copy away from the dip until the room is even all round, or slim the bands.
 - Good glass shapes overlap when seen from the front, with clear space between them in depth.
 - A half thickness of .055 to .085 suits a shape about 1.3 in radius. Thinner bands lose their edge line.
 

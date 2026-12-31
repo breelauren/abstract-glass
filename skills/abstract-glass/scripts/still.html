@@ -10,6 +10,7 @@
 <script type="module">
 import { createStill } from './glass.js';
 import { DEFAULTS } from './settings.js';
+import { SHAPES } from './shapes.js';
 const $ = id => document.getElementById(id), hash = decodeURIComponent(location.hash.slice(1));
 $('text').value = hash || JSON.stringify({ settings: DEFAULTS, width: 1600, height: 1200 }, null, 2);
 async function make() {
@@ -20,6 +21,8 @@ async function make() {
     try { ask.shapes = (await import(new URL(ask.shapes, location.href))).SHAPES; }
     catch (e) { $('said').textContent = 'The shapes file could not be loaded: ' + e.message; window.still = null; return; }
   }
+  const name = ask.settings.shape;
+  if (name && !({ ...SHAPES, ...ask.shapes })[name]) { $('said').textContent = `There is no shape called "${name}".`; window.still = null; return; }
   const blob = await createStill(ask);
   if (!blob) { $('said').textContent = "This browser can't draw the glass."; window.still = null; return; }
   const read = new FileReader();
