@@ -2,7 +2,9 @@
 
 A Claude skill for making abstract 3D glass in your own style. Each piece bends, tints and blurs what is behind it, so it reads as glass and not as shiny metal.
 
-![Eight glass shapes in six color sets](images/shapes.webp)
+**[See it live at abstract-glass.com](https://abstract-glass.com)**
+
+[![Eight glass shapes in six color sets](images/shapes.webp)](https://abstract-glass.com)
 
 - **Eight shapes,** and a simple format for your own.
 - **Your colors.** Pick the body, frost, edge and background.
@@ -12,7 +14,7 @@ A Claude skill for making abstract 3D glass in your own style. Each piece bends,
 
 ## Tune it
 
-The playground is `index.html`. Serve this folder and open it:
+Try the dials at [abstract-glass.com](https://abstract-glass.com/#play). To run the full playground yourself, serve this folder and open `index.html`:
 
 ```
 npx serve .
