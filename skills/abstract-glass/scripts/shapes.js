@@ -43,10 +43,11 @@ export function ring({ radius, width, thick, cup = 0, tilt = [0, 0, 0], center =
 }
 
 // A solid sheet, turned in its own plane by spin, then lifted, tilted and moved. curl replaces all of that.
+// rim is how far the edge color reaches in from the outline. Lower it for small plates.
 // detail sets how fine the mesh is, [around, from the middle out and back]. Raise it for ribs.
-export function plate({ outline, thick, tone, place = [0, 0, 0], spin = 0, tilt = [0, 0, 0], lift = () => 0, curl, detail }) {
+export function plate({ outline, thick, tone, rim, place = [0, 0, 0], spin = 0, tilt = [0, 0, 0], lift = () => 0, curl, detail }) {
   const warp = curl || ((x, y) => add(turn([x * cos(spin) - y * sin(spin), x * sin(spin) + y * cos(spin), lift(x, y)], tilt), place));
-  return { outline, thick, tone, warp, detail };
+  return { outline, thick, tone, rim, warp, detail };
 }
 
 export const SHAPES = {
@@ -57,6 +58,41 @@ export const SHAPES = {
       const p = ring({ radius: .67, width: .29, thick: .085, center: [i * .4 * spread, i * .2 * spread, i * .5 * spread] });
       return { ...p, across: p.normal, normal: p.across, cup: .3 };
     })
+  },
+  bloom: {
+    label: 'Bloom', view: [-.42, .3, .1], radius: 1.34,
+    // Three rings of petals around a small bead, on a round base. Each petal leans out by a steady
+    // change of angle from its base to its tip, so its curve is part of a circle.
+    // These numbers leave little room between the petals. Run check-gaps.mjs after changing one.
+    pieces: open => {
+      const mix = (rest, start) => rest + (start - rest) * open;
+      const petals = [
+        // count, length, half width, distance and height of the base, then pairs at rest and at the start:
+        // lean at the base, lean at the tip, tuck under the next petal, cup, size, turn
+        [6, 1.26, .345, .12, -.127, [1.205, 1.045], [1.735, -.213], [.106, .305], [.91, 1.85], [1, .867], [0, .59]],
+        [6, 1.04, .296, .127, .046, [.882, .906], [1.176, -.316], [.108, .274], [1.48, 2.11], [1, .85], [0, .58]],
+        [4, .74, .211, .129, .192, [.509, .6], [.052, -.426], [.145, .257], [2.21, 2.67], [1, .851], [0, .96]]
+      ].flatMap(([count, full, broad, start, lift, ...pairs], ring) => {
+        const [from, tip, tuck, cup, size, turned] = pairs.map(p => mix(...p)), long = full * size, wide = broad * size, by = tip - from;
+        return Array.from({ length: count }, (_, i) => {
+          const a = (i + ring * .5) / count * TAU + turned, c = cos(a), s = sin(a);
+          return plate({
+            thick: .03, rim: .24, tone: .85, detail: [96, 18],
+            // an oval with a soft point at the tip
+            outline: q => (1 + .1 * Math.max(0, cos(q)) ** 14) / Math.hypot(cos(q) / long * 2, sin(q) / wide),
+            curl: (x, y) => {
+              const u = x / long + .5, near = Math.min(1, u * 1.5), lean = from + by * u;
+              y *= .3 + .7 * near * near * (3 - 2 * near); // narrow at the base
+              const side = sin(cup * y) / cup, inward = (1 - cos(cup * y)) / cup + tuck * y;
+              const r = start + (cos(from) - cos(lean)) * long / by - inward * cos(lean);
+              return [r * c - side * s, r * s + side * c, lift - .3 + (sin(lean) - sin(from)) * long / by + inward * sin(lean)];
+            }
+          });
+        });
+      });
+      const button = (size, thick, z) => plate({ outline: () => size, thick, rim: .1, tone: .75, detail: [40, 20], place: [0, 0, z], lift: (x, y) => -4 * (x * x + y * y) });
+      return [...petals, button(.1, .055, .13), button(mix(.2, .1), .03, mix(-.5, -.48))];
+    }
   },
   petals: {
     label: 'Petals', view: [.4, -.62, .1], radius: 1.24,
@@ -165,10 +201,10 @@ function section(piece, u, steps) {
     for (let j = 0; j <= steps; j++) { const q = j / steps * TAU, x = round(cos(q)); out.push([x, round(sin(q)), Math.abs(x)]); }
     return out;
   }
-  const r = piece.outline(u * TAU), bevel = Math.min(.5, piece.thick * 1.1 / r), rim = Math.min(12, Math.round(steps / 10) * 2), face = (steps - rim) / 2;
-  const edge = v => Math.max(0, 1 - (1 - v) * r / .36);
+  const r = piece.outline(u * TAU), bevel = Math.min(.5, piece.thick * 1.1 / r), turn = Math.min(12, Math.round(steps / 10) * 2), face = (steps - turn) / 2;
+  const edge = v => Math.max(0, 1 - (1 - v) * r / (piece.rim || .36));
   for (let j = 0; j < face; j++) { const v = j / face * (1 - bevel); out.push([v, 1, edge(v)]); }
-  for (let j = 0; j <= rim; j++) { const q = (.5 - j / rim) * Math.PI, v = 1 - bevel * (1 - cos(q)); out.push([v, round(sin(q)), edge(v)]); }
+  for (let j = 0; j <= turn; j++) { const q = (.5 - j / turn) * Math.PI, v = 1 - bevel * (1 - cos(q)); out.push([v, round(sin(q)), edge(v)]); }
   for (let j = face - 1; j >= 0; j--) { const v = j / face * (1 - bevel); out.push([v, -1, edge(v)]); }
   return out;
 }

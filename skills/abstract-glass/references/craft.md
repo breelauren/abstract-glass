@@ -29,7 +29,8 @@ createGlass(canvas, { shapes: SHAPES, settings: { shape: 'halo' } });
 Check it from the `scripts` folder: `node check-gaps.mjs my-shapes.js`. Aim for .05 of room or more. The `u` values in its answer say where along each piece the tight spot is.
 
 - A band must close: `at(0)` equals `at(1)`, and so must its directions. For an open line, set `ends: 0.02` and the ends are rounded off. `spiral` does this.
-- Up to 8 pieces. The renderer looks through 6 surfaces, and each piece counts as two, so more than three pieces deep loses the furthest ones.
+- The renderer looks through 6 surfaces, and each piece counts as two, so where more than three pieces overlap the furthest ones are lost. How many pieces there are in all matters less: `bloom` has 18. Past 8 pieces, set `tone` on each, or the later ones all share one color sweep.
+- The shape is built again for every frame of the motion. Keep it under about 30,000 points in all: with many pieces, lower each one's `detail`.
 - For a plate, use `plate()` from `shapes.js`. `outline(angle)` gives its radius, so `() => 1` is a disc and `a => .8 + .34 * Math.cos(4 * a)` has four petals. `place`, `spin` and `tilt` position it, `lift(x, y)` makes it wavy, and `curl(x, y)` bends it anywhere in space. See `petals`, `sheets` and `arch`. Three discs that slide together:
 
   ```js
@@ -39,6 +40,7 @@ Check it from the `scripts` folder: `node check-gaps.mjs my-shapes.js`. Aim for 
   ```
 
 - **Choose where the color goes.** Each piece sweeps from clear to milky to deep. `tone` (0 to 1) slides that sweep. On a plate, `tone: .75` puts the deep color in the middle and `tone: .25` makes the middle milky. The sweep runs along the plate's own x, so `spin` turns it.
+- On small plates, lower `rim` (.36 by default) so the edge color stays a thin line. `bloom` uses .24.
 - A plate facing up catches a lot of frost and hides what is behind it. A positive first number in `view` tips it down and clears it. A negative one makes it milkier.
 - Flat pieces look best offset like a Venn diagram, so the shared middle shows. Stacked straight on top of each other they read as one solid lump.
 - Turn `view` until the pieces cover each other. This does more for the glass look than any dial, so do it first. Try the mirrored turn too (flip the sign of the second number): one side is usually much clearer.

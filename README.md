@@ -2,9 +2,9 @@
 
 A Claude skill for making abstract 3D glass in your own style. Each piece bends, tints and blurs what is behind it, so it reads as glass and not as shiny metal.
 
-![Eight glass shapes in six color sets](images/shapes.webp)
+![Nine glass shapes in six color sets](images/shapes.webp)
 
-- **Eight shapes,** and a simple format for your own.
+- **Nine shapes,** and a simple format for your own.
 - **Your colors.** Pick the body, frost, edge and background.
 - **Seven dials.** Noise, grain size, frost, color depth, bend, rainbow and shine.
 - **Limits that hold.** The dials stop before the glass turns into metal or plastic.
