@@ -47,4 +47,4 @@ Serve the folder, open `skills/abstract-glass/scripts/still.html`, paste your se
 - The background is one solid color. It can't sit over a photo yet.
 - To make your own shape, see [craft.md](skills/abstract-glass/references/craft.md).
 
-Designed and directed by [breelauren](https://github.com/breelauren). Code written with Claude. MIT license.
+Designed and directed by [Briana Czubkowski](https://brianaczubkowski.com). Code written with Claude. MIT license.
