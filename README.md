@@ -6,7 +6,7 @@ A Claude skill for making abstract 3D glass in your own style. Each piece bends,
 
 [![Eight glass shapes in six color sets](images/shapes.webp)](https://abstract-glass.com)
 
-## Watch the film
+## See it in action
 
 ![A black metal bud sits beside the words This isn't glass. Claude's cursor touches a petal, the bud opens into pink glass, and the words become This is. The flower changes look and shape, then the name Abstract glass appears](images/film.webp)
 
