@@ -12,6 +12,12 @@ A Claude skill for making abstract 3D glass in your own style. Each piece bends,
 - **Limits that hold.** The dials stop before the glass turns into metal or plastic.
 - **No libraries.** Plain WebGL 2 in three small files. Nothing is drawn while the glass is at rest.
 
+## How a shape is built
+
+This is Bloom, one of the eight. One petal becomes three rings, a bead and a base, and the whole flower opens from a bud.
+
+![A pen draws a glass flower on paper, one petal at a time. The flower comes apart, opens from a bud, and fills with pink watercolor](images/bloom-drawing.gif)
+
 ## Tune it
 
 Try the dials at [abstract-glass.com](https://abstract-glass.com/#play). To run the full playground yourself, serve this folder and open `index.html`:
