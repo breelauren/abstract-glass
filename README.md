@@ -6,6 +6,14 @@ A Claude skill for making abstract 3D glass in your own style. Each piece bends,
 
 [![Eight glass shapes in six color sets](images/shapes.webp)](https://abstract-glass.com)
 
+## Watch the film
+
+[![A pink glass flower sits over the words This is, which show through its petals. Play the film](film/poster.webp)](https://github.com/breelauren/abstract-glass/blob/main/film/abstract-glass-film.mp4)
+
+Half a minute, with sound effects.
+
+## What you get
+
 - **Eight shapes,** and a simple format for your own.
 - **Your colors.** Pick the body, frost, edge and background.
 - **Seven dials.** Noise, grain size, frost, color depth, bend, rainbow and shine.
